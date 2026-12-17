@@ -1,0 +1,1 @@
+{"name": "Mi tiendita", "short_name": "Tiendita", "lang": "es-MX", "start_url": "./", "display": "standalone", "background_color": "#a9d3bd", "theme_color": "#b3121d", "icons": [{"src": "icono.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}
