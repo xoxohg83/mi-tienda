@@ -69,7 +69,10 @@ main{max-width:860px;margin:0 auto;padding:14px 12px 130px}
 .g3 button{font-size:24px;min-height:68px;padding:6px}
 .pad button{font-size:30px;min-height:58px;padding:4px}.pad{gap:8px}
 .show{background:#fff;border:4px solid var(--ink);border-radius:16px;text-align:center;font-size:46px;line-height:1.25;font-weight:900}
-.hero{display:flex;justify-content:center;height:112px}.hero img{max-height:112px;max-width:100%;border-radius:12px}
+.hero{display:flex;justify-content:center;align-items:center;gap:14px;height:112px}.mini{background:#fff;font-size:17px;font-weight:700;min-height:56px;width:104px;line-height:1.1;padding:6px;flex:none}
+.spin{width:72px;height:72px;margin:0 auto;border:9px solid #fff;border-top-color:var(--red);border-radius:50%;animation:g 1s linear infinite}@keyframes g{to{transform:rotate(1turn)}}
+.rv{display:grid;grid-template-columns:58px minmax(0,1fr);gap:8px 12px;align-items:center;padding:12px 0;border-bottom:2px solid #e2e2dd}.rv:last-child{border:0}.rv img{width:58px;height:66px;object-fit:contain}.rv small{display:block;font-size:16px;font-weight:500}.rv .q{grid-column:1/-1;display:grid;grid-template-columns:60px 1fr 60px 96px;gap:8px;align-items:center}.rv .q button:last-child{font-size:17px;padding:4px;background:#e9e9e4}.rv mark{background:var(--sun);border-radius:8px;padding:0 8px;font-size:16px}
+.hero img{max-height:112px;max-width:100%;border-radius:12px}
 .ok{text-align:center;padding-top:22px}.ok svg{width:120px;height:120px;display:block;margin:0 auto}.ok .cam{font-size:72px;font-weight:900;line-height:1}
 .bars div{display:grid;grid-template-columns:44px minmax(0,1fr) 78px;gap:8px;align-items:center;font-size:18px;margin-top:6px}.bars i{display:block;height:24px;background:var(--red);border-radius:0 6px 6px 0;min-width:2px}.bars span:last-child{text-align:right}
 .k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.k b{display:block;font-size:26px;line-height:1.1;font-weight:900}.k div{font-size:16px;font-weight:600}
@@ -270,7 +273,7 @@ function applyOp(P,M,o){
   function f(id){for(var i=0;i<P.length;i++)if(P[i].id===id)return P[i]}
   function mv(id,n){var p=f(id);if(p&&p.s!=null)p.s=Math.max(0,p.s+n)}
   if(o.k==='venta')o.items.forEach(function(x,i){var p=f(x.id);M.push({id:o.id+':'+i,t:o.t,k:'venta',pid:x.id,nom:x.nom,n:x.n,p:x.p,c:p?p.c:null,x:0});mv(x.id,-x.n)});
-  else if(o.k==='entrada'){var p=f(o.pid);if(p){if(p.s==null)p.s=o.antes||0;p.s+=o.n}}
+  else if(o.k==='entrada'){var p=f(o.pid);if(p&&!(p.s==null&&o.antes===null)){if(p.s==null)p.s=o.antes||0;p.s+=o.n}}
   else if(o.k==='producto'){var q=f(o.pid);if(!q){q={id:o.pid,n:'',g:'Otros',p:null,c:null,s:null,m:3,x:0};P.push(q)}
     for(var k in o.d)if(k!=='f')q[k]=o.d[k]}
   else if(o.k==='anula')M.forEach(function(v){if(v.id.split(':')[0]===o.ref&&!v.x&&v.k==='venta'){v.x=1;mv(v.pid,v.n)}});
@@ -301,16 +304,16 @@ function sync(){if(!url||busy)return;busy=true;state();
     r.movs.forEach(function(v){ack[v.id.split(':')[0]]=1;if(v.k!=='venta')return;if(had[v.id]!=null)bmovs[had[v.id]]=v;else{had[v.id]=bmovs.length;bmovs.push(v)}});
     bmovs=bmovs.filter(function(v){return v.t>Date.now()-40*DAY});
     var nf=false;r.prods.forEach(function(p){if(p.f){if(!cola.some(function(o){return o.k==='producto'&&o.pid===p.id&&o.d.f&&!ack[o.id]})){if(fotos[p.id]!==p.f){fotos[p.id]=p.f;nf=true}}delete p.f}});
-    base=r.prods;cola=cola.filter(function(o){return!ack[o.id]});
+    var nia=load('ia',0)!==(r.ia||0);if(nia)save('ia',r.ia||0);base=r.prods;cola=cola.filter(function(o){return!ack[o.id]});
     if(save('base',base)&save('movs',bmovs)&(nf?save('fotos',fotos):1))save('desde',r.ahora);
-    save('cola',cola);rebuild();bad=false;wait=0;busy=false;state();soft();
+    save('cola',cola);rebuild();bad=false;wait=0;busy=false;state();if(nia&&(cur==='contar'||cur==='llego'))V[cur]();else soft();
     later(cola.length?3000:12e4)
   }).catch(function(){busy=false;bad=true;wait=Math.min(wait+1,6);state();later(wait*15e3)})}
 window.addEventListener('online',function(){wait=0;later(300)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)later(300)});
 
 /* ---------- pantallas ---------- */
-var V={},cur='',arg=null,grp='',find='',T={inicio:'Mi tiendita',vender:'Vender',cobrar:'Cobrar',listo:'¡Listo!',otra:'Otra cosa',llego:'¿Qué llegó?',cuantos:'¿Cuántos llegaron?',nuevo:'Producto nuevo',precio:'¿En cuánto se vende?',tenemos:'Lo que tenemos',corregir:'¿Cuántos hay?',contar:'Contar',contando:'¿Cuántos hay?',cuentas:'Cuentas',editar:'Cambiar producto',conectar:'Conectar'};
+var V={},cur='',arg=null,grp='',find='',T={inicio:'Mi tiendita',vender:'Vender',cobrar:'Cobrar',listo:'¡Listo!',otra:'Otra cosa',llego:'¿Qué llegó?',cuantos:'¿Cuántos llegaron?',nuevo:'Producto nuevo',precio:'¿En cuánto se vende?',tenemos:'Lo que tenemos',corregir:'¿Cuántos hay?',contar:'Contar',contando:'¿Cuántos hay?',revisar:'Revisa la cuenta',cuentas:'Cuentas',editar:'Cambiar producto',conectar:'Conectar'};
 var ICO={sell:'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M14 26h56l-6 48H20z" fill="#fff"/><path d="M28 32V20a14 14 0 0 1 28 0v12" fill="none" stroke="#fff" stroke-width="6"/><ellipse cx="42" cy="50" rx="17" ry="13" fill="#b3121d"/><path d="M42 41v18M47 45c-3-3-10-2-10 1.500s10 3 10 6.500-7 4.500-10 1" stroke="#fff" stroke-width="3" fill="none"/></svg>',
 box:'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M10 30h64v44H10z" fill="#c98b4a"/><path d="M10 30l10-14h44l10 14z" fill="#e2ab6c"/><path d="M35 16h14v34H35z" fill="#fff3d6"/></svg>',
 cam:'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M28 14h28l6 10h14v46H8V24h14z" fill="#1d1a17"/><circle cx="42" cy="46" r="16" fill="#fff"/><circle cx="42" cy="46" r="9" fill="#1d1a17"/></svg>',
@@ -344,7 +347,7 @@ function grid(){if(cur==='tenemos')return stock();var all=visible(),l=all.slice(
   $('grid').innerHTML=l.map(function(p){return tile(p,s)}).join('')||'<p style="padding:20px;grid-column:1/-1">No encontré eso. '+(s?'Usa “Otra cosa”.':'Toca “Producto nuevo”.')+'</p>';if(s)bar()}
 function shelf(extra){return extra+'<input id="q" type="search" placeholder="Buscar" aria-label="Buscar producto" autocomplete="off" style="margin-top:12px" value="'+esc(find)+'"><div class="chips" id="chips"></div><div id="grid" class="shelf"></div><button id="more" class="wide" data-do="more" style="margin-top:18px" hidden>Ver más</button>'}
 V.vender=function(){find='';grp='';lim=40;app.innerHTML=shelf('<button class="wide" data-go="otra">Otra cosa (poner precio)</button>');grid()};
-V.llego=function(){find='';grp='';lim=40;app.innerHTML=shelf('<button class="sun wide" data-go="nuevo">Es un producto nuevo</button>');grid()};
+V.llego=function(){find='';grp='';lim=40;app.innerHTML=shelf(camBtn('cam4','Tomar foto y contar lo que llegó','red btn','llego')+'<button class="sun wide" data-go="nuevo" style="margin-top:12px">Es un producto nuevo</button>');grid()};
 function items(){return Object.keys(cart).map(function(k){if(k.charAt(0)==='$')return{id:k,nom:'Otra cosa',p:+k.split('_')[1],n:cart[k]};var p=byId[k];return p&&{id:k,nom:p.n||'Sin nombre',p:p.p||0,n:cart[k]}}).filter(Boolean)}
 function setCart(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save('cart',cart)}
 function bar(){var l=items(),n=l.reduce(function(s,x){return s+x.n},0);$('bar').hidden=!n;if(n)$('bar').innerHTML='<button class="sun" data-go="cobrar"><span>'+n+(n===1?' cosa':' cosas')+'</span><span>Cobrar '+money(sum(l))+'</span></button>'}
@@ -367,10 +370,10 @@ function pad(o){val=o.v||'';onval=o.ok;app.innerHTML='<div class="stack">'+(o.to
   '<div class="g3 pad">'+[1,2,3,4,5,6,7,8,9,o.int?'':'.',0,'←'].map(function(k){return k===''?'<span></span>':'<button data-k="'+k+'"'+(k==='←'?' aria-label="Borrar"':'')+'>'+k+'</button>'}).join('')+'</div><button class="red btn wide" data-do="padok">'+(o.btn||'Listo')+'</button>'+(o.after||'')+'</div>';pad.int=o.int;pad.fresh=!!o.v;drawVal()}
 function drawVal(){$('show').textContent=(pad.int?'':'$')+(val||'0')}
 function key(k){var fr=pad.fresh;pad.fresh=false;if(k==='+1'||k==='-1')val=String(Math.min(99999,Math.max(0,(+val||0)+(+k))));else if(fr&&/^\d$/.test(k))val=k;else if(k.charAt(0)==='=')val=k.slice(1);else if(k==='←')val=val.slice(0,-1);else if(k==='.'){if(val.indexOf('.')<0)val=(val||'0')+'.'}else if(val.replace('.','').length<5&&!/\.\d\d/.test(val))val=(val==='0'?'':val)+k;drawVal()}
-function pic(p){var f=foto(p);return(f?'<div class="hero"><img alt="" src="'+esc(f)+'"></div>':'')+'<h2 style="text-align:center">'+esc(p.n||'Sin nombre')+'</h2>'}
+function pic(p){var f=foto(p);return'<div class="hero" id="hero">'+(f?'<img alt="" src="'+esc(f)+'">':'')+'<label class="pick btn mini">'+(f?'Cambiar foto':'Tomar foto')+'<input type="file" accept="image/*" capture="environment" id="cam3" data-pid="'+esc(p.id)+'"></label></div>'+'<h2 style="text-align:center">'+esc(p.n||'Sin nombre')+'</h2>'}
 V.otra=function(){pad({top:'<p>Pon el precio de lo que se llevan.</p>',btn:'Agregar',ok:function(v){if(!v)return toast('Pon un precio');setCart('$_'+v,1);go('vender')}})};
 V.precio=function(){var p=byId[arg];pad({top:pic(p)+'<p>Sólo te lo pregunto esta vez.</p>',btn:'Guardar precio',ok:function(v){if(!v)return toast('Pon un precio');op({k:'producto',pid:p.id,d:{p:v}});setCart(p.id,1);go('vender')}})};
-V.cuantos=function(){var p=byId[arg];pad({top:pic(p),int:true,quick:[6,12,24],btn:'Guardar',ok:function(v){if(!v)return toast('Pon cuántos llegaron');
+V.cuantos=function(){var p=byId[arg];pad({top:pic(p),int:true,quick:[6,12,24],btn:'Guardar',after:camBtn('cam5','Contar con foto','btn line',p.id),ok:function(v){if(!v)return toast('Pon cuántos llegaron');
   if(p.s!=null){op({k:'entrada',pid:p.id,n:v});toast('Guardado: '+v+' '+(p.n||''));return go('llego')}
   $('title').textContent='¿Cuántos quedaban?';pad({top:pic(p)+'<p>Antes de los '+v+' que llegaron. Si no había, deja 0.</p>',int:true,btn:'Guardar',ok:function(a){op({k:'entrada',pid:p.id,n:v,antes:a});toast('Guardado: '+v+' '+(p.n||''));go('llego')}});window.scrollTo(0,0)}})};
 
@@ -378,14 +381,14 @@ V.cuantos=function(){var p=byId[arg];pad({top:pic(p),int:true,quick:[6,12,24],bt
 var cl=[],ci=0,cg='',cn=0;
 function left(g){return prods.filter(function(p){return!p.x&&(!g||p.g===g)&&p.s==null})}
 V.contar=function(){var act=prods.filter(function(p){return!p.x}),f=left().length;
-  app.innerHTML='<div class="stack"><p>Escoge un grupo. Te enseño cada producto y pones cuántos hay. Puedes parar cuando quieras.</p><div class="prog"><i style="width:'+Math.round((act.length-f)/act.length*100)+'%"></i></div><p>'+(act.length-f)+' de '+act.length+' productos ya contados</p><div class="gl">'+
+  app.innerHTML='<div class="stack">'+camBtn('cam4','Tomar foto y contar','red btn','contar')+'<p>O escoge un grupo. Te enseño cada producto y pones cuántos hay. Puedes parar cuando quieras.</p><div class="prog"><i style="width:'+Math.round((act.length-f)/act.length*100)+'%"></i></div><p>'+(act.length-f)+' de '+act.length+' productos ya contados</p><div class="gl">'+
   GR.map(function(g){var n=left(g).length;if(!act.some(function(p){return p.g===g}))return'';return'<button data-cg="'+g+'"'+(n?'':' class="done"')+'><span>'+g+'</span><span>'+(n?n+' sin contar':'Contar otra vez')+'</span></button>'}).join('')+'</div></div>'};
 function countGroup(g){cg=g;cl=left(g);if(!cl.length)cl=prods.filter(function(p){return!p.x&&p.g===g});cl=cl.map(function(p){return p.id});ci=0;cn=0;go('contando')}
 V.contando=function(){if(!cl.length)return go('contar');countNext()};
 function countNext(){while(ci<cl.length&&!byId[cl[ci]])ci++;
   if(ci>=cl.length){app.innerHTML='<div class="stack ok">'+ICO.ok+'<h2>Terminaste '+esc(cg)+'</h2><p>Contaste: '+cn+'</p><button class="red btn wide" data-go="contar">Otro grupo</button><button class="wide" data-go="inicio">Terminar</button></div>';cl=[];window.scrollTo(0,0);return}
   var p=byId[cl[ci]];pad({top:pic(p)+'<p style="text-align:center;font-size:18px">'+(ci+1)+' de '+cl.length+(p.s!=null?'. Antes había '+p.s:'')+'</p>',int:true,btn:'Guardar y seguir',ok:function(v){if(!val)return toast('Pon cuántos hay');saveCount(v)},
-   after:'<div class="g3"><button data-do="prev"'+(ci?'':' disabled style="opacity:.4"')+' style="font-size:19px">Anterior</button><button data-do="nohay" style="font-size:19px">No hay</button><button data-do="skip" style="font-size:19px">Saltar</button></div>'});window.scrollTo(0,0)}
+   after:'<div class="g3"><button data-do="prev"'+(ci?'':' disabled style="opacity:.4"')+' style="font-size:19px">Anterior</button><button data-do="nohay" style="font-size:19px">No hay</button><button data-do="skip" style="font-size:19px">Saltar</button></div>'+camBtn('cam5','Contar con foto','btn line',p.id)});window.scrollTo(0,0)}
 function saveCount(v){op({k:'producto',pid:cl[ci],d:{s:v}});cn++;ci++;countNext()}
 
 /* ver todo lo que tenemos */
@@ -401,6 +404,25 @@ function stock(){var q=norm(find),all=prods.filter(function(p){return!p.x&&(q?no
   $('inv').innerHTML=all.slice(0,lim).map(function(p){var f=foto(p);return'<button data-fix="'+esc(p.id)+'">'+(f?'<img alt="" src="'+esc(f)+'">':'<span></span>')+'<span>'+esc(p.n||'Sin nombre')+'<small>'+(p.p==null?'Sin precio':money(p.p))+'</small></span>'+(p.s==null?'<b class="w">Sin contar</b>':p.s===0?'<b class="r">Se acabó</b>':'<b>'+p.s+'</b>')+'</button>'}).join('')}
 V.corregir=function(){var p=byId[arg];keep=true;pad({top:pic(p)+'<p style="text-align:center">'+(p.s==null?'Todavía no se ha contado':'Ahora dice: '+p.s)+'</p>',int:true,v:p.s==null?'':String(p.s),btn:'Guardar',ok:function(v){if(!val)return toast('Pon cuántos hay');op({k:'producto',pid:p.id,d:{s:v}});toast('Guardado');go('tenemos')}})};
 
+/* contar con foto: la app propone, la persona revisa y guarda */
+var rv=null,turno=0;
+function camBtn(id,t,c,d){if(!url)return'<button class="'+c+' wide" data-do="noia">'+t+'</button>';if(!load('ia',0))return'';
+  return'<label class="pick '+c+'">'+t+'<input type="file" accept="image/*" capture="environment" id="'+id+'" data-d="'+esc(d)+'"></label>'}
+function mirar(file,modo,pid,done){var my=++turno,id=uid(),u=url,here=cur;toast('Contando. Espera un momento.');
+  function fail(t){if(my===turno&&cur===here){toast(t);done(null)}}
+  shrink(file,function(img){fetch(u,{method:'POST',mode:'no-cors',body:JSON.stringify({foto:{id:id,modo:modo,pid:pid||'',img:img}})}).then(function(){var n=0;
+    (function ask(){if(my!==turno||cur!==here)return;jsonp(u+'?action=foto&id='+id).then(function(r){if(my!==turno||cur!==here)return;
+      if(!r||!r.foto){if(++n>10)return fail('No se pudo contar. Intenta otra vez.');return setTimeout(ask,2500)}
+      if(r.foto.error)return fail(r.foto.error);done(r.foto)},function(){if(++n>3)return fail('Sin internet. Cuenta con los números.');setTimeout(ask,2500)})})()
+  },function(){fail('Sin internet. Cuenta con los números.')})},1568,.78,function(){fail('No pude abrir la foto. Intenta otra vez.')})}
+function contarTodo(file,modo){app.innerHTML='<div class="stack ok"><div class="spin"></div><h2>Contando lo que se ve…</h2><p>Tarda como medio minuto.</p></div>';window.scrollTo(0,0);
+  mirar(file,modo,'',function(r){if(!r)return V[cur]();rv={modo:modo,rows:r.productos.filter(function(x){return byId[x.id]}),otros:r.otros||[]};go('revisar')})}
+V.revisar=function(){if(!rv)return go('contar');var ll=rv.modo==='llego';
+  app.innerHTML='<div class="stack">'+(rv.rows.length?'<p>'+(ll?'Esto llegó, según la foto.':'Esto hay, según la foto.')+' Corrige lo que esté mal. Lo que está tapado no se cuenta.</p><div class="card">'+rv.rows.map(function(x,i){var p=byId[x.id],f=foto(p);
+    return'<div class="rv">'+(f?'<img alt="" src="'+esc(f)+'">':'<span></span>')+'<div>'+esc(p.n||'Sin nombre')+(x.seguro===false?' <mark>Revisa</mark>':'')+'<small>'+(p.s==null?'Sin contar':ll?'Había '+p.s:'La app decía '+p.s)+'</small></div><div class="q"><button class="sq" data-rv="'+i+'" data-d="-1" aria-label="Quitar uno">−</button><span class="num">'+x.n+'</span><button class="sq" data-rv="'+i+'" data-d="1" aria-label="Poner uno más">+</button><button data-rv="'+i+'" data-d="x">Quitar</button></div></div>'}).join('')+'</div><button class="red btn wide" data-do="rvok">'+(ll?'Guardar lo que llegó':'Guardar lo que hay')+'</button>':'<h2>No reconocí productos de la lista</h2><p>Acércate más, con buena luz y la marca de frente.</p>')+
+    (rv.otros.length?'<div class="card"><h2>No están en la lista</h2>'+rv.otros.map(function(o){return'<div class="row"><div>'+esc(o.nombre)+'</div><span class="num">'+(+o.n||'')+'</span></div>'}).join('')+'<button class="sun wide" data-go="nuevo">Agregar producto nuevo</button></div>':'')+
+    '<button class="line wide" data-go="'+(ll?'llego':'contar')+'">'+(rv.rows.length?'No guardar':'Intentar otra vez')+'</button></div>'};
+
 /* producto nuevo: foto, precio, cuántos, nombre */
 var nw;
 V.nuevo=function(){nw={};app.innerHTML='<div class="stack"><div class="ok">'+ICO.cam+'</div><h2 style="text-align:center">Tómale una foto al producto</h2><label class="pick btn red">Tomar foto<input type="file" accept="image/*" capture="environment" id="cam1"></label><button class="line wide" data-do="nofoto">Sin foto</button></div>'};
@@ -408,7 +430,7 @@ function step2(){$('title').textContent='¿En cuánto se vende?';var h=nw.f?'<di
   pad({top:h,btn:'Siguiente',ok:function(v){if(!v)return toast('Pon un precio');nw.p=v;$('title').textContent='¿Cuántos hay?';
     pad({top:h,int:true,quick:[6,12,24],btn:'Siguiente',ok:function(n){nw.s=n;step4(h)}});window.scrollTo(0,0)}});window.scrollTo(0,0)}
 function step4(h){$('title').textContent='¿Cómo se llama?';app.innerHTML='<div class="stack">'+h+'<input id="nom" placeholder="Nombre" aria-label="Nombre del producto" maxlength="60" autocomplete="off"><button class="red btn wide" data-do="savenew">Guardar</button>'+(nw.f?'<button class="line wide" data-do="savenew">No sé, guardar sin nombre</button>':'')+'</div>';window.scrollTo(0,0)}
-function shrink(file,cb){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){var k=Math.min(1,240/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.68))};i.onerror=function(){URL.revokeObjectURL(u);toast('No pude abrir la foto. Intenta otra vez.')};i.src=u}
+function shrink(file,cb,max,q,no){var u=URL.createObjectURL(file),i=new Image();i.onload=function(){var k=Math.min(1,(max||240)/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',q||.68))};i.onerror=function(){URL.revokeObjectURL(u);if(no)no();else toast('No pude abrir la foto. Intenta otra vez.')};i.src=u}
 
 /* cuentas (para quien lleva la tienda) */
 V.cuentas=function(){var d=since(mid()),w=since(mid(6)),mo=new Date();mo.setDate(1);mo.setHours(0,0,0,0);var M=since(+mo);
@@ -434,7 +456,9 @@ V.conectar=function(){var id=(/\/s\/([^\/]+)\//.exec(url)||[])[1],lk=location.hr
 function copy(t){function no(){toast('No se pudo copiar. Mantén el dedo sobre el texto.')}try{navigator.clipboard.writeText(t).then(function(){toast('Copiado. Pégalo en WhatsApp.')},no)}catch(e){no()}}
 function nval(i){var v=$(i).value.trim().replace(/[$,\s]/g,'');return v===''?null:isFinite(+v)&&+v>=0?+v:NaN}
 
-var DO={more:function(){lim+=40;var y=window.scrollY;grid();window.scrollTo(0,y)},skip:function(){ci++;countNext()},prev:function(){if(ci>0){ci--;countNext()}},nohay:function(){saveCount(0)},
+var DO={noia:function(){toast('Primero conecta la app con tu hoja de Google.')},
+ rvok:function(){if(!rv)return;var ll=rv.modo==='llego',k=0;rv.rows.forEach(function(x){var p=byId[x.id];if(!p)return;if(!ll){op({k:'producto',pid:x.id,d:{s:x.n}});k++}else if(x.n>0){op({k:'entrada',pid:x.id,n:x.n,antes:null});k++}});rv=null;toast('Guardado. Productos: '+k);go(ll?'llego':'contar')},
+ more:function(){lim+=40;var y=window.scrollY;grid();window.scrollTo(0,y)},skip:function(){ci++;countNext()},prev:function(){if(ci>0){ci--;countNext()}},nohay:function(){saveCount(0)},
  clear:function(){cart={};save('cart',cart);go('vender')},
  undo:function(){if(!last)return;op({k:'anula',ref:last.id});last=null;toast('Venta borrada');go('inicio')},
  padok:function(){var v=+val||0;onval(v)},nofoto:step2,
@@ -445,8 +469,8 @@ var DO={more:function(){lim+=40;var y=window.scrollY;grid();window.scrollTo(0,y)
  copylink:function(){copy($('lk').value)},
  connect:function(){var m=/^https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]{20,200})\/exec/.exec($('su').value.trim());if(!m)return toast('El link debe empezar con script.google.com y terminar en /exec');location.hash='s-'+m[1];location.reload()}};
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(b.id==='back'){var up={corregir:'tenemos',contando:'contar',cobrar:'vender',otra:'vender',precio:'vender',cuantos:'llego',editar:'cuentas',conectar:'cuentas'};return go(up[cur]||'inicio')}
-  if(d.go){keep=false;return go(d.go)}if(d.fix)return go('corregir',d.fix);if(d.do)return DO[d.do]();if(d.k)return key(d.k);if(d.edit)return go('editar',d.edit);if(d.pay)return sell(+d.pay);
+  if(b.id==='back'){var up={corregir:'tenemos',contando:'contar',cobrar:'vender',otra:'vender',precio:'vender',cuantos:'llego',editar:'cuentas',conectar:'cuentas'};if(cur==='revisar')return go(rv&&rv.modo==='llego'?'llego':'contar');return go(up[cur]||'inicio')}
+  if(d.go){keep=false;return go(d.go)}if(d.rv){var x=rv.rows[+d.rv];if(d.d==='x')rv.rows.splice(+d.rv,1);else x.n=Math.max(0,x.n+(+d.d));var ry=window.scrollY;V.revisar();window.scrollTo(0,ry);return}if(d.fix)return go('corregir',d.fix);if(d.do)return DO[d.do]();if(d.k)return key(d.k);if(d.edit)return go('editar',d.edit);if(d.pay)return sell(+d.pay);
   if(d.c){setCart(d.c,+d.d);var y=window.scrollY;drawPay();window.scrollTo(0,y);return}
   if('g'in d){grp=d.g;lim=40;grid();return window.scrollTo(0,0)}
   if(d.cg)return countGroup(d.cg);
@@ -455,6 +479,9 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
 document.addEventListener('input',function(e){if(e.target.id==='q'){find=e.target.value;lim=40;grid()}
   if(e.target.id==='qe'){var q=norm(e.target.value);$('le').innerHTML=q?prods.filter(function(p){return!p.x&&norm(p.n).indexOf(q)>=0}).slice(0,15).map(function(p){return V.li(p,(p.p==null?'Sin precio':money(p.p))+(p.s==null?', sin contar':', hay '+p.s))}).join(''):''}});
 document.addEventListener('change',function(e){var t=e.target,f=t.files&&t.files[0];if(!f)return;
+  if(t.id==='cam3'){var pid=t.dataset.pid;shrink(f,function(u){op({k:'producto',pid:pid,d:{f:u}});var h=$('hero');if(h){var i=h.querySelector('img');if(!i){i=document.createElement('img');i.alt='';h.insertBefore(i,h.firstChild)}i.src=u}toast('Foto guardada')});t.value='';return}
+  if(t.id==='cam4'){contarTodo(f,t.dataset.d);return}
+  if(t.id==='cam5'){var q5=t.dataset.d,was=$('title').textContent;mirar(f,'uno',q5,function(r){if(!r||!$('show')||$('title').textContent!==was||!$('cam5')||$('cam5').dataset.d!==q5)return;var x=r.productos[0];if(!x)return toast('No lo reconocí. Acércate o pon el número.');val=String(x.n);pad.fresh=true;drawVal();toast('Conté '+x.n+'. Revisa y guarda.')});t.value='';return}
   if(t.id==='cam1')shrink(f,function(u){nw={f:u};step2()});
   if(t.id==='cam2')shrink(f,function(u){nw={f:u,ef:arg};var i=$('ef');if(i)i.src=u;toast('Foto lista. Toca Guardar.')})});
 window.addEventListener('hashchange',show);
