@@ -7,6 +7,8 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith(new URL('./',location).pathname))return;
   const k=e.request.mode==='navigate'?'./':e.request;
   e.respondWith(caches.open(C).then(async c=>{
-    const old=await c.match(k),net=fetch(e.request).then(r=>{if(r.ok)c.put(k,r.clone());return r});
+    const old=await c.match(k),tag=r=>r.headers.get('etag')||r.headers.get('last-modified');
+    const net=fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok){const cambio=k==='./'&&old&&tag(old)!==tag(r);await c.put(k,r.clone());
+      if(cambio)(await self.clients.matchAll()).forEach(w=>w.postMessage('nueva'))}return r});
     if(old){e.waitUntil(net.catch(()=>{}));return old}
     return net}))});
