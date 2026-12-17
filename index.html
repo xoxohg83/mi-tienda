@@ -377,8 +377,8 @@ V.cuantos=function(){var p=byId[arg];pad({top:pic(p),int:true,quick:[6,12,24],bt
 var cl=[],ci=0,cg='',cn=0;
 function left(g){return prods.filter(function(p){return!p.x&&(!g||p.g===g)&&p.s==null})}
 V.contar=function(){var act=prods.filter(function(p){return!p.x}),f=left().length;
-  app.innerHTML='<div class="stack"><p>Escoge un grupo. Te enseño cada producto y pones cuántos hay. Puedes parar cuando quieras.</p><div class="prog"><i style="width:'+Math.round((act.length-f)/act.length*100)+'%"></i></div><p>'+(act.length-f)+' de '+act.length+' contados</p><div class="gl">'+
-  GR.map(function(g){var n=left(g).length;if(!act.some(function(p){return p.g===g}))return'';return'<button data-cg="'+g+'"'+(n?'':' class="done"')+'><span>'+g+'</span><span>'+(n?'Faltan '+n:'Contar otra vez')+'</span></button>'}).join('')+'</div></div>'};
+  app.innerHTML='<div class="stack"><p>Escoge un grupo. Te enseño cada producto y pones cuántos hay. Puedes parar cuando quieras.</p><div class="prog"><i style="width:'+Math.round((act.length-f)/act.length*100)+'%"></i></div><p>'+(act.length-f)+' de '+act.length+' productos ya contados</p><div class="gl">'+
+  GR.map(function(g){var n=left(g).length;if(!act.some(function(p){return p.g===g}))return'';return'<button data-cg="'+g+'"'+(n?'':' class="done"')+'><span>'+g+'</span><span>'+(n?n+' sin contar':'Contar otra vez')+'</span></button>'}).join('')+'</div></div>'};
 function countGroup(g){cg=g;cl=left(g);if(!cl.length)cl=prods.filter(function(p){return!p.x&&p.g===g});cl=cl.map(function(p){return p.id});ci=0;cn=0;go('contando')}
 V.contando=function(){if(!cl.length)return go('contar');countNext()};
 function countNext(){while(ci<cl.length&&!byId[cl[ci]])ci++;
