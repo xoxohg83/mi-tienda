@@ -51,6 +51,10 @@ main{max-width:860px;margin:0 auto;padding:14px 12px 130px}
 .chips button{min-height:60px;padding:4px 6px;font-size:18px;line-height:1.1}.chips .all{grid-column:1/-1;background:var(--ink);color:#fff;font-size:20px}
 .it{content-visibility:auto;contain-intrinsic-size:150px 240px}
 .gl{display:grid;gap:10px}.gl button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;min-height:68px;font-size:22px}.gl span:last-child{flex:none;font-size:17px;background:var(--sun);border-radius:20px;padding:4px 12px}.gl .done span:last-child{background:#e2e2dd}
+.inv{display:grid;margin-top:14px;border-radius:16px;overflow:hidden}
+.inv button{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border-radius:0;border-bottom:2px solid #e2e2dd;padding:8px 12px;min-height:82px;content-visibility:auto;contain-intrinsic-size:320px 82px}
+.inv img{width:58px;height:66px;object-fit:contain}.inv small{display:block;font-size:17px;font-weight:500}
+.inv b{font-size:32px;font-weight:900;text-align:right;line-height:1}.inv b.w{font-size:17px;background:var(--sun);border-radius:20px;padding:8px 12px}.inv b.r{font-size:17px;background:var(--red);color:#fff;border-radius:20px;padding:8px 12px}
 .prog{height:14px;border-radius:7px;background:#fff;overflow:hidden}.prog i{display:block;height:100%;background:var(--red)}
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);padding:10px 12px}
 #bar button{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:836px;margin:0 auto;min-height:76px;font-size:26px;font-weight:900}
@@ -305,17 +309,17 @@ window.addEventListener('online',function(){wait=0;later(300)});
 document.addEventListener('visibilitychange',function(){if(!document.hidden)later(300)});
 
 /* ---------- pantallas ---------- */
-var V={},cur='',arg=null,grp='',find='',T={inicio:'Mi tiendita',vender:'Vender',cobrar:'Cobrar',listo:'¡Listo!',otra:'Otra cosa',llego:'¿Qué llegó?',cuantos:'¿Cuántos llegaron?',nuevo:'Producto nuevo',precio:'¿En cuánto se vende?',contar:'Contar',contando:'¿Cuántos hay?',cuentas:'Cuentas',editar:'Cambiar producto',conectar:'Conectar'};
+var V={},cur='',arg=null,grp='',find='',T={inicio:'Mi tiendita',vender:'Vender',cobrar:'Cobrar',listo:'¡Listo!',otra:'Otra cosa',llego:'¿Qué llegó?',cuantos:'¿Cuántos llegaron?',nuevo:'Producto nuevo',precio:'¿En cuánto se vende?',tenemos:'Lo que tenemos',corregir:'¿Cuántos hay?',contar:'Contar',contando:'¿Cuántos hay?',cuentas:'Cuentas',editar:'Cambiar producto',conectar:'Conectar'};
 var ICO={sell:'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M14 26h56l-6 48H20z" fill="#fff"/><path d="M28 32V20a14 14 0 0 1 28 0v12" fill="none" stroke="#fff" stroke-width="6"/><ellipse cx="42" cy="50" rx="17" ry="13" fill="#b3121d"/><path d="M42 41v18M47 45c-3-3-10-2-10 1.500s10 3 10 6.500-7 4.500-10 1" stroke="#fff" stroke-width="3" fill="none"/></svg>',
 box:'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M10 30h64v44H10z" fill="#c98b4a"/><path d="M10 30l10-14h44l10 14z" fill="#e2ab6c"/><path d="M35 16h14v34H35z" fill="#fff3d6"/></svg>',
 cam:'<svg viewBox="0 0 84 84" aria-hidden="true"><path d="M28 14h28l6 10h14v46H8V24h14z" fill="#1d1a17"/><circle cx="42" cy="46" r="16" fill="#fff"/><circle cx="42" cy="46" r="9" fill="#1d1a17"/></svg>',
 ok:'<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#fff"/><path d="M32 62l20 20 38-42" fill="none" stroke="#b3121d" stroke-width="13"/></svg>'};
 function go(v,a){arg=a==null?null:a;if(location.hash==='#'+v)show();else location.hash=v}
 function show(){var h=location.hash.slice(1)||'inicio';if(!V[h])h='inicio';
-  if((h==='cuantos'||h==='editar'||h==='precio')&&!(arg&&byId[arg]))h='inicio';if(h==='listo'&&!last)h='inicio';
+  if((h==='cuantos'||h==='corregir'||h==='editar'||h==='precio')&&!(arg&&byId[arg]))h='inicio';if(h==='listo'&&!last)h='inicio';
   cur=h;$('title').textContent=T[h];$('back').hidden=h==='inicio';$('bar').hidden=true;V[h]();window.scrollTo(0,0)}
 // Refresca después de sincronizar sólo donde no interrumpe a quien está escribiendo
-function soft(){if(cur==='inicio'||(cur==='cuentas'&&!($('qe')&&$('qe').value)))V[cur]();else if(cur==='vender'&&document.activeElement!==$('q')){var y=window.scrollY;grid();window.scrollTo(0,y)}}
+function soft(){if(cur==='inicio'||(cur==='cuentas'&&!($('qe')&&$('qe').value)))V[cur]();else if((cur==='vender'||cur==='tenemos')&&document.activeElement!==$('q')){var y=window.scrollY;grid();window.scrollTo(0,y)}}
 function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){$('toast').hidden=true},3500)}
 function since(t){return movs.filter(function(v){return v.k==='venta'&&!v.x&&v.t>=t})}
 function sum(a){return a.reduce(function(s,v){return s+v.n*v.p},0)}
@@ -324,7 +328,7 @@ function mid(n){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(n||0
 V.inicio=function(){app.innerHTML='<div class="stack"><button class="big red" data-go="vender">'+ICO.sell+'<span>Vender<small>Toca la foto de lo que se llevan</small></span></button>'+
  '<button class="big" data-go="llego">'+ICO.box+'<span>Llegó mercancía<small>Anota lo que trajo el proveedor</small></span></button>'+
  '<button class="big sun" data-go="nuevo">'+ICO.cam+'<span>Producto nuevo<small>Tómale una foto y ya</small></span></button>'+
- '<div id="hoy"><span>Vendido hoy</span><b>'+money(sum(since(mid())))+'</b></div><button class="wide" data-go="contar">Contar lo que hay</button><button class="line wide" data-go="cuentas">Ver cuentas</button></div>'};
+ '<div id="hoy"><span>Vendido hoy</span><b>'+money(sum(since(mid())))+'</b></div><button class="wide" data-go="tenemos">Ver lo que tenemos</button><button class="wide" data-go="contar">Contar lo que hay</button><button class="line wide" data-go="cuentas">Ver cuentas</button></div>'};
 
 function tops(){var c={};since(Date.now()-30*DAY).forEach(function(v){c[v.pid]=(c[v.pid]||0)+v.n});return c}
 function visible(){var c=tops(),q=norm(find),l=prods.filter(function(p){return!p.x&&(q?norm(p.n).indexOf(q)>=0:!grp||p.g===grp)});
@@ -333,7 +337,7 @@ function tile(p,sell){var f=foto(p),n=sell&&cart[p.id];
   return'<button class="it" data-p="'+esc(p.id)+'"><span class="ph">'+(f?'<img alt="" src="'+esc(f)+'">':'<span class="no">'+esc(p.n||'Sin nombre')+'</span>')+'</span><span class="rail"><span class="tag'+(p.p==null?' ask':'')+'">'+(p.p==null?'¿precio?':money(p.p))+'</span></span>'+
   '<span class="nm">'+(f?esc(p.n||'Sin nombre'):'')+'</span>'+(n?'<span class="cnt">'+n+'</span>':'')+(p.s!=null&&p.s<=(p.m==null?3:p.m)?'<span class="left">'+(p.s>0?(p.s===1?'Queda 1':'Quedan '+p.s):'Se acabó')+'</span>':'')+'</button>'}
 var lim=40;
-function grid(){var all=visible(),l=all.slice(0,lim),s=cur==='vender';
+function grid(){if(cur==='tenemos')return stock();var all=visible(),l=all.slice(0,lim),s=cur==='vender';
   $('chips').innerHTML=find?'':grp?'<button class="all" data-g="">'+grp+': ver todos los grupos</button>':GR.map(function(g){return'<button data-g="'+g+'">'+g+'</button>'}).join('');
   $('more').hidden=all.length<=lim;
   $('grid').innerHTML=l.map(function(p){return tile(p,s)}).join('')||'<p style="padding:20px;grid-column:1/-1">No encontré eso. '+(s?'Usa “Otra cosa”.':'Toca “Producto nuevo”.')+'</p>';if(s)bar()}
@@ -383,6 +387,19 @@ function countNext(){while(ci<cl.length&&!byId[cl[ci]])ci++;
    after:'<div class="g3"><button data-do="prev"'+(ci?'':' disabled style="opacity:.4"')+' style="font-size:19px">Anterior</button><button data-do="nohay" style="font-size:19px">No hay</button><button data-do="skip" style="font-size:19px">Saltar</button></div>'});window.scrollTo(0,0)}
 function saveCount(v){op({k:'producto',pid:cl[ci],d:{s:v}});cn++;ci++;countNext()}
 
+/* ver todo lo que tenemos */
+var keep=false;
+V.tenemos=function(){if(!keep){find='';grp='';lim=40}keep=false;
+  app.innerHTML='<input id="q" type="search" placeholder="Buscar" aria-label="Buscar producto" autocomplete="off" value="'+esc(find)+'"><div class="chips" id="chips"></div><p id="sum" style="margin-top:14px"></p><div id="inv" class="inv"></div><button id="more" class="wide" data-do="more" style="margin-top:18px" hidden>Ver más</button>';stock()};
+function stock(){var q=norm(find),all=prods.filter(function(p){return!p.x&&(q?norm(p.n).indexOf(q)>=0:!grp||p.g===grp)});
+  all.sort(function(a,b){return GR.indexOf(a.g)-GR.indexOf(b.g)||(a.n||'').localeCompare(b.n||'','es')});
+  var nc=all.filter(function(p){return p.s==null}).length,no=all.filter(function(p){return p.s===0}).length;
+  $('chips').innerHTML=find?'':grp?'<button class="all" data-g="">'+grp+': ver todos los grupos</button>':GR.map(function(g){return'<button data-g="'+g+'">'+g+'</button>'}).join('');
+  $('sum').textContent=all.length?'Hay: '+(all.length-nc-no)+'. Se acabaron: '+no+'. Sin contar: '+nc+'.':'No encontré eso.';
+  $('more').hidden=all.length<=lim;
+  $('inv').innerHTML=all.slice(0,lim).map(function(p){var f=foto(p);return'<button data-fix="'+esc(p.id)+'">'+(f?'<img alt="" src="'+esc(f)+'">':'<span></span>')+'<span>'+esc(p.n||'Sin nombre')+'<small>'+(p.p==null?'Sin precio':money(p.p))+'</small></span>'+(p.s==null?'<b class="w">Sin contar</b>':p.s===0?'<b class="r">Se acabó</b>':'<b>'+p.s+'</b>')+'</button>'}).join('')}
+V.corregir=function(){var p=byId[arg];keep=true;pad({top:pic(p)+'<p style="text-align:center">'+(p.s==null?'Todavía no se ha contado':'La app dice que hay '+p.s)+'</p>',int:true,btn:'Guardar',ok:function(v){if(!val)return toast('Pon cuántos hay');op({k:'producto',pid:p.id,d:{s:v}});toast('Guardado');go('tenemos')}})};
+
 /* producto nuevo: foto, precio, cuántos, nombre */
 var nw;
 V.nuevo=function(){nw={};app.innerHTML='<div class="stack"><div class="ok">'+ICO.cam+'</div><h2 style="text-align:center">Tómale una foto al producto</h2><label class="pick btn red">Tomar foto<input type="file" accept="image/*" capture="environment" id="cam1"></label><button class="line wide" data-do="nofoto">Sin foto</button></div>'};
@@ -427,8 +444,8 @@ var DO={more:function(){lim+=40;var y=window.scrollY;grid();window.scrollTo(0,y)
  copylink:function(){copy($('lk').value)},
  connect:function(){var m=/^https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]{20,200})\/exec/.exec($('su').value.trim());if(!m)return toast('El link debe empezar con script.google.com y terminar en /exec');location.hash='s-'+m[1];location.reload()}};
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
-  if(b.id==='back'){var up={contando:'contar',cobrar:'vender',otra:'vender',precio:'vender',cuantos:'llego',editar:'cuentas',conectar:'cuentas'};return go(up[cur]||'inicio')}
-  if(d.go)return go(d.go);if(d.do)return DO[d.do]();if(d.k)return key(d.k);if(d.edit)return go('editar',d.edit);if(d.pay)return sell(+d.pay);
+  if(b.id==='back'){var up={corregir:'tenemos',contando:'contar',cobrar:'vender',otra:'vender',precio:'vender',cuantos:'llego',editar:'cuentas',conectar:'cuentas'};return go(up[cur]||'inicio')}
+  if(d.go){keep=false;return go(d.go)}if(d.fix)return go('corregir',d.fix);if(d.do)return DO[d.do]();if(d.k)return key(d.k);if(d.edit)return go('editar',d.edit);if(d.pay)return sell(+d.pay);
   if(d.c){setCart(d.c,+d.d);var y=window.scrollY;drawPay();window.scrollTo(0,y);return}
   if('g'in d){grp=d.g;lim=40;grid();return window.scrollTo(0,0)}
   if(d.cg)return countGroup(d.cg);
